@@ -1,0 +1,18 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/pondpanic
+      JWT_SECRET: change-me-to-a-long-random-string
+    depends_on:
+      - mongo
+volumes:
+  mongo-data:

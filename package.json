@@ -1,0 +1,20 @@
+{
+  "name": "pond-panic",
+  "version": "1.0.0",
+  "description": "Pond Panic: a multiplayer hot potato duck game. MERN stack PWA.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n server,client -c yellow,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client",
+    "start": "node server/src/index.js",
+    "test": "node shared/game.test.js && npm test --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
