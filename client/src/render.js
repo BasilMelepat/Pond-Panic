@@ -2,6 +2,32 @@ import { WORLD, ROCKS, PLAYER_R } from '../../shared/game.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+// Palette and faces shared with styles.css
+const INK = '#112220';
+const PAPER = '#f4ecd6';
+const DUCK = '#ffc72c';
+const FUSE = '#ff4b1f';
+const VOID = '#0a2224';
+const DISPLAY = '"Redaction 35", Georgia, serif';
+const UI = '"Agrave Pro", system-ui, sans-serif';
+
+// Halftone dot tile that gives the water a printed look. Built once, lazily.
+let halftone = null;
+function getHalftone(ctx) {
+  if (halftone) return halftone;
+  if (typeof document === 'undefined') return null;
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 12;
+  const c = tile.getContext('2d');
+  c.fillStyle = 'rgba(244,236,214,0.07)';
+  c.beginPath();
+  c.arc(3, 3, 1.6, 0, Math.PI * 2);
+  c.arc(9, 9, 1.6, 0, Math.PI * 2);
+  c.fill();
+  halftone = ctx.createPattern(tile, 'repeat');
+  return halftone;
+}
+
 const PADS = [
   { x: 120, y: 120, r: 38, a: 0.6 }, { x: 1080, y: 150, r: 44, a: 2.1 },
   { x: 180, y: 590, r: 46, a: 4.0 }, { x: 1010, y: 640, r: 36, a: 1.2 },
@@ -60,16 +86,21 @@ function drawPond(ctx, t) {
   roundRect(ctx, 0, 0, WORLD.w, WORLD.h, 36);
   ctx.clip();
   const g = ctx.createLinearGradient(0, 0, WORLD.w, WORLD.h);
-  g.addColorStop(0, '#13808a');
-  g.addColorStop(1, '#0b5560');
+  g.addColorStop(0, '#1f8581');
+  g.addColorStop(1, '#0f5658');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+  const ht = getHalftone(ctx);
+  if (ht) {
+    ctx.fillStyle = ht;
+    ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+  }
 
   RIPPLES.forEach((rp, i) => {
     for (let k = 0; k < 2; k++) {
       const phase = (t * 0.18 + i * 0.17 + k * 0.5) % 1;
-      ctx.strokeStyle = `rgba(190,245,240,${(1 - phase) * 0.16})`;
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = `rgba(244,236,214,${(1 - phase) * 0.28})`;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.ellipse(rp.x, rp.y, 20 + phase * 110, 10 + phase * 55, 0, 0, Math.PI * 2);
       ctx.stroke();
@@ -80,41 +111,51 @@ function drawPond(ctx, t) {
     ctx.save();
     ctx.translate(p.x, p.y + Math.sin(t + p.a) * 2);
     ctx.rotate(p.a);
-    ctx.fillStyle = '#2f9e5b';
+    ctx.fillStyle = '#7dae5a';
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.arc(0, 0, p.r, 0.25, Math.PI * 2 - 0.25);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#237a45';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(17,34,32,0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(p.r * 0.2, 0);
+    ctx.lineTo(p.r * 0.8, 0);
     ctx.stroke();
     ctx.restore();
   }
 
   for (const r of ROCKS) {
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.fillStyle = 'rgba(10,34,36,0.4)';
     ctx.beginPath();
     ctx.ellipse(r.x + 6, r.y + r.r * 0.75, r.r * 1.05, r.r * 0.5, 0, 0, Math.PI * 2);
     ctx.fill();
-    const rg = ctx.createRadialGradient(r.x - r.r * 0.3, r.y - r.r * 0.35, r.r * 0.1, r.x, r.y, r.r);
-    rg.addColorStop(0, '#c7d0d4');
-    rg.addColorStop(1, '#6d7b82');
-    ctx.fillStyle = rg;
+    ctx.fillStyle = '#d9cfb0';
     ctx.beginPath();
     ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#55636a';
-    ctx.lineWidth = 3;
+    ctx.fillStyle = '#b3a782';
+    ctx.beginPath();
+    ctx.arc(r.x + r.r * 0.12, r.y + r.r * 0.14, r.r * 0.78, 0.2, Math.PI * 1.15);
+    ctx.lineTo(r.x + r.r * 0.12, r.y + r.r * 0.14);
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.restore();
 
   roundRect(ctx, 0, 0, WORLD.w, WORLD.h, 36);
-  ctx.strokeStyle = '#2b6a52';
-  ctx.lineWidth = 12;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 14;
   ctx.stroke();
-  ctx.strokeStyle = '#8bd3a0';
+  ctx.strokeStyle = PAPER;
   ctx.lineWidth = 3;
   ctx.stroke();
 }
@@ -132,9 +173,9 @@ function drawDuck(ctx, x, y, s, t, hot) {
     ctx.arc(0, 0, 46, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = '#ffd23f';
-  ctx.strokeStyle = '#c99700';
-  ctx.lineWidth = 2;
+  ctx.fillStyle = DUCK;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.ellipse(-2, 6, 17, 11, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -145,28 +186,30 @@ function drawDuck(ctx, x, y, s, t, hot) {
   ctx.lineTo(-15, 11);
   ctx.closePath();
   ctx.fill();
+  ctx.stroke();
   ctx.beginPath();
   ctx.arc(9, -7, 9, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#ff8a3d';
+  ctx.fillStyle = FUSE;
   ctx.beginPath();
   ctx.moveTo(16, -8);
   ctx.lineTo(26, -5);
   ctx.lineTo(16, -2);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#1b1b1b';
+  ctx.stroke();
+  ctx.fillStyle = INK;
   ctx.beginPath();
   ctx.arc(11, -9, 1.9, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#f2b800';
+  ctx.fillStyle = '#e8a800';
   ctx.beginPath();
   ctx.ellipse(-4, 6, 9, 5, -0.3, 0, Math.PI * 2);
   ctx.fill();
   // fuse wire and spark
-  ctx.strokeStyle = '#6b4a2b';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.moveTo(7, -15);
   ctx.quadraticCurveTo(2, -24, 8, -30);
@@ -186,13 +229,13 @@ function drawPlayer(ctx, p, o) {
   const px = -dy;
   const py = dx;
 
-  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.fillStyle = 'rgba(10,34,36,0.35)';
   ctx.beginPath();
   ctx.ellipse(p.x + 3, p.y + R * 0.8, R, R * 0.45, 0, 0, Math.PI * 2);
   ctx.fill();
 
   if (o.isYou) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.strokeStyle = PAPER;
     ctx.lineWidth = 2.5;
     ctx.setLineDash([6, 6]);
     ctx.lineDashOffset = -o.t * 18;
@@ -203,18 +246,21 @@ function drawPlayer(ctx, p, o) {
   }
 
   // beak
-  ctx.fillStyle = '#ff9a3d';
+  ctx.fillStyle = '#ff8a2a';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.moveTo(p.x + dx * (R - 3) + px * 7, p.y + dy * (R - 3) + py * 7);
   ctx.lineTo(p.x + dx * (R + 11), p.y + dy * (R + 11));
   ctx.lineTo(p.x + dx * (R - 3) - px * 7, p.y + dy * (R - 3) - py * 7);
   ctx.closePath();
   ctx.fill();
+  ctx.stroke();
 
   // body
   ctx.fillStyle = p.color;
-  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 3.5;
   ctx.beginPath();
   ctx.arc(p.x, p.y, R, 0, Math.PI * 2);
   ctx.fill();
@@ -228,30 +274,30 @@ function drawPlayer(ctx, p, o) {
   for (const side of [-1, 1]) {
     const ex = p.x + dx * 8 + px * 7 * side;
     const ey = p.y + dy * 8 + py * 7 * side;
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = PAPER;
     ctx.beginPath();
     ctx.arc(ex, ey, 5.2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#152028';
+    ctx.fillStyle = INK;
     ctx.beginPath();
     ctx.arc(ex + dx * 1.8, ey + dy * 1.8, 2.6, 0, Math.PI * 2);
     ctx.fill();
   }
 
   // name
-  ctx.font = '700 15px system-ui, sans-serif';
+  ctx.font = `700 17px ${UI}`;
   ctx.textAlign = 'center';
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-  ctx.fillStyle = '#fff';
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = VOID;
+  ctx.fillStyle = PAPER;
   const ly = p.y + R + (o.isHolder ? 34 : 20);
   ctx.strokeText(p.name, p.x, ly);
   ctx.fillText(p.name, p.x, ly);
 
   if (o.isYou) {
-    ctx.fillStyle = 'rgba(0,0,0,0.4)';
-    ctx.fillRect(p.x - 20, ly + 6, 40, 5);
-    ctx.fillStyle = p.stamina > 0.25 ? '#7be0ff' : '#ff9a7b';
+    ctx.fillStyle = 'rgba(10,34,36,0.7)';
+    ctx.fillRect(p.x - 21, ly + 5, 42, 7);
+    ctx.fillStyle = p.stamina > 0.25 ? '#8fd9c0' : FUSE;
     ctx.fillRect(p.x - 20, ly + 6, 40 * p.stamina, 5);
   }
 
@@ -260,11 +306,11 @@ function drawPlayer(ctx, p, o) {
     const flash = o.fuseLeft < 2 ? (Math.sin(o.t * 22) > 0 ? 1 : 0.35) : 1;
     const frac = clamp(o.fuseLeft / o.fuseMax, 0, 1);
     ctx.lineWidth = 6;
-    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+    ctx.strokeStyle = 'rgba(10,34,36,0.6)';
     ctx.beginPath();
     ctx.arc(p.x, p.y, R + 14, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = `rgba(${255},${Math.round(210 - 130 * (1 - frac))},${Math.round(60 * frac)},${flash})`;
+    ctx.strokeStyle = `rgba(255,${Math.round(199 - 124 * (1 - frac))},${Math.round(44 * frac)},${flash})`;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.arc(p.x, p.y, R + 14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
@@ -275,7 +321,7 @@ function drawPlayer(ctx, p, o) {
 }
 
 function spawnBoom(view, e) {
-  const colors = [e.color || '#ff6b6b', '#ffd23f', '#ff8a3d', '#ffffff'];
+  const colors = [e.color || '#ff6b6b', DUCK, FUSE, PAPER];
   for (let i = 0; i < 44; i++) {
     const a = Math.random() * Math.PI * 2;
     const sp = 80 + Math.random() * 380;
@@ -285,7 +331,7 @@ function spawnBoom(view, e) {
       size: 3 + Math.random() * 6, color: colors[i % colors.length],
     });
   }
-  view.particles.push({ x: e.x, y: e.y, vx: 0, vy: 0, life: 0.5, max: 0.5, ring: true, size: 10, color: '#ffd23f' });
+  view.particles.push({ x: e.x, y: e.y, vx: 0, vy: 0, life: 0.5, max: 0.5, ring: true, size: 10, color: DUCK });
   view.shake = 0.5;
 }
 
@@ -295,7 +341,7 @@ function spawnFeathers(view, e) {
     const sp = 60 + Math.random() * 160;
     view.particles.push({
       x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30,
-      life: 0.5 + Math.random() * 0.4, max: 0.9, size: 3 + Math.random() * 3, color: '#fff7c2',
+      life: 0.5 + Math.random() * 0.4, max: 0.9, size: 3 + Math.random() * 3, color: '#fff3bd',
     });
   }
 }
@@ -343,7 +389,8 @@ export function draw(ctx, cw, ch, feed, view) {
   view.shake = Math.max(0, view.shake - dt);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#062a31';
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = VOID;
   ctx.fillRect(0, 0, cw, ch);
 
   const scale = Math.min(cw / WORLD.w, ch / WORLD.h);
@@ -377,20 +424,24 @@ export function draw(ctx, cw, ch, feed, view) {
     const youHold = s.holder === feed.you;
     const w = 380;
     const x = WORLD.w / 2 - w / 2;
-    ctx.fillStyle = 'rgba(0,0,0,0.38)';
-    roundRect(ctx, x, 22, w, 16, 8);
-    ctx.fill();
     const frac = clamp(fuseLeft / s.fuseMax, 0, 1);
-    ctx.fillStyle = frac > 0.4 ? '#ffd23f' : '#ff5a4f';
-    roundRect(ctx, x, 22, Math.max(16, w * frac), 16, 8);
+    roundRect(ctx, x, 20, w, 20, 5);
+    ctx.fillStyle = 'rgba(10,34,36,0.85)';
     ctx.fill();
-    ctx.font = '800 22px system-ui, sans-serif';
+    ctx.fillStyle = frac > 0.4 ? DUCK : FUSE;
+    roundRect(ctx, x + 3, 23, Math.max(14, (w - 6) * frac), 14, 3);
+    ctx.fill();
+    roundRect(ctx, x, 20, w, 20, 5);
+    ctx.strokeStyle = PAPER;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.font = `700 28px ${DISPLAY}`;
     ctx.textAlign = 'center';
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-    ctx.fillStyle = youHold ? '#ffe27a' : '#ffffff';
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = VOID;
+    ctx.fillStyle = youHold ? DUCK : PAPER;
     const label = youHold ? 'YOU HAVE THE DUCK! Bump someone!' : `${holder ? holder.name : '?'} has the duck`;
-    ctx.strokeText(label, WORLD.w / 2, 68);
-    ctx.fillText(label, WORLD.w / 2, 68);
+    ctx.strokeText(label, WORLD.w / 2, 76);
+    ctx.fillText(label, WORLD.w / 2, 76);
   }
 }

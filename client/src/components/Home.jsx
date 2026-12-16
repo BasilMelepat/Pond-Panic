@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 import * as api from '../api.js';
 import Logo from './Logo.jsx';
 
+// Injected by vite.config.js from client/package.json ("1.0.1+2" => "v1.0.1 build 2").
+const [ver, build] = (typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '').split('+');
+const VERSION = ver ? `v${ver}${build ? ` build ${build}` : ''}` : '';
+
 function Leaderboard({ net }) {
   const [rows, setRows] = useState(null);
   useEffect(() => {
@@ -16,6 +20,7 @@ function Leaderboard({ net }) {
   }, [net]);
   return (
     <section className="card">
+      <p className="eyebrow">Ranking</p>
       <h2>Top ducks</h2>
       {rows === null && <p className="muted">Loading...</p>}
       {rows && rows.length === 0 && <p className="muted">No ranked matches yet. Sign in and win one.</p>}
@@ -85,17 +90,21 @@ export default function Home({ session, net, install, onGuest, onAuth, onSignOut
 
   return (
     <main className="home">
-      <header className="hero">
-        <Logo />
-        <h1>Pond Panic</h1>
+      <header className="masthead">
+        <div className="folio">
+          <span className="eyebrow">A multiplayer hot potato duck game</span>
+          <span className={`chip ${net}`}>{net === 'online' ? 'Connected' : session ? 'Offline: practice works' : 'Ready'}</span>
+        </div>
+        <h1>Pond <em>Panic</em></h1>
         <p className="tag">Hold the duck. Bump it onto a friend. Do not be holding it when it blows.</p>
-        <span className={`chip ${net}`}>{net === 'online' ? 'Connected' : session ? 'Offline: practice still works' : 'Ready'}</span>
+        <Logo />
       </header>
 
-      <div className="grid">
+      <div className="home-grid">
         <section className="card">
           {!session ? (
             <div className="stack">
+              <p className="eyebrow">Play</p>
               <h2>Jump in</h2>
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your duck name" maxLength={14} aria-label="Your duck name" />
               <button className="btn" onClick={() => onGuest(name)}>Play as guest</button>
@@ -104,6 +113,7 @@ export default function Home({ session, net, install, onGuest, onAuth, onSignOut
             </div>
           ) : (
             <div className="stack">
+              <p className="eyebrow">Play</p>
               <h2>Hi, {session.name}</h2>
               {session.guest ? (
                 <p className="muted small">Playing as a guest. Sign out to make an account and keep your wins.</p>
@@ -125,24 +135,32 @@ export default function Home({ session, net, install, onGuest, onAuth, onSignOut
           )}
         </section>
 
-        <section className="card">
-          <h2>How to play</h2>
-          <ul className="how">
-            <li><kbd>WASD</kbd> or <kbd>arrows</kbd> run around the pond</li>
-            <li><kbd>Space</kbd> bumps the duck onto a nearby player</li>
-            <li><kbd>Shift</kbd> boosts while you run</li>
-            <li>Still holding it when the fuse ends? You are out.</li>
-            <li>Last duck standing wins the round.</li>
-            <li>On a phone: use the on-screen stick and buttons.</li>
-          </ul>
-          {install.canInstall && <button className="btn secondary" onClick={install.install}>Install the app</button>}
-          {install.iosHint && !install.canInstall && (
-            <p className="muted small">To install on iPhone or iPad: tap Share, then Add to Home Screen.</p>
-          )}
-        </section>
+        <div className="col">
+          <section className="card">
+            <p className="eyebrow">Rules</p>
+            <h2>How to play</h2>
+            <ol className="how">
+              <li><span><kbd>WASD</kbd> or <kbd>arrows</kbd> run around the pond</span></li>
+              <li><span><kbd>Space</kbd> bumps the duck onto a nearby player</span></li>
+              <li><span><kbd>Shift</kbd> boosts while you run</span></li>
+              <li><span>Still holding it when the fuse ends? You are out.</span></li>
+              <li><span>Last duck standing wins the round.</span></li>
+              <li><span>On a phone: use the on-screen stick and buttons.</span></li>
+            </ol>
+            {install.canInstall && <button className="btn secondary" onClick={install.install}>Install the app</button>}
+            {install.iosHint && !install.canInstall && (
+              <p className="muted small">To install on iPhone or iPad: tap Share, then Add to Home Screen.</p>
+            )}
+          </section>
 
-        <Leaderboard net={net} />
+          <Leaderboard net={net} />
+        </div>
       </div>
+
+      <footer className="home-foot">
+        <span>Pond Panic</span>
+        <span>{VERSION}</span>
+      </footer>
     </main>
   );
 }

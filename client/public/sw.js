@@ -2,7 +2,7 @@
 // - App shell and hashed build files are cached so the app opens offline (practice mode works offline).
 // - API calls and the realtime socket are never cached.
 // Bump VERSION when you change this file's caching rules.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `pp-shell-${VERSION}`;
 const ASSETS = `pp-assets-${VERSION}`;
 const SHELL_URLS = ['/', '/offline.html', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png'];

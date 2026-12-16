@@ -64,25 +64,28 @@ export default function Lobby({ room, ctrl, chat, onLeave, say }) {
   return (
     <main className="lobby">
       <header className="lobby-head">
-        {!local ? (
-          <div>
-            <span className="muted small">Room code</span>
-            <div className="code" aria-label={`Room code ${room.code.split('').join(' ')}`}>{room.code}</div>
+        <div className="ticket">
+          {!local ? (
+            <div>
+              <span className="eyebrow">Room code</span>
+              <div className="code" aria-label={`Room code ${room.code.split('').join(' ')}`}>{room.code}</div>
+            </div>
+          ) : (
+            <div>
+              <span className="eyebrow">Offline</span>
+              <div className="code small-code">Practice</div>
+            </div>
+          )}
+          <div className="row ticket-actions">
+            {!local && <button className="btn secondary" onClick={share}>Invite friends</button>}
+            <button className="btn ghost" onClick={onLeave}>Leave</button>
           </div>
-        ) : (
-          <div>
-            <span className="muted small">Offline</span>
-            <div className="code small-code">Practice</div>
-          </div>
-        )}
-        <div className="row">
-          {!local && <button className="btn secondary" onClick={share}>Invite friends</button>}
-          <button className="btn ghost" onClick={onLeave}>Leave</button>
         </div>
       </header>
 
       <div className="grid lobby-grid">
         <section className="card">
+          <p className="eyebrow">Roster</p>
           <h2>Players ({room.players.length}/8)</h2>
           <ul className="players">
             {room.players.map((p) => (
@@ -103,6 +106,7 @@ export default function Lobby({ room, ctrl, chat, onLeave, say }) {
         </section>
 
         <section className="card">
+          <p className="eyebrow">Settings</p>
           <h2>Match rules</h2>
           {['speed', 'fuse', 'rounds'].map((f) => (
             <Segment key={f} field={f} value={room.settings[f]} editable={isHost} onPick={(v) => ctrl.settings({ [f]: v })} />
@@ -119,6 +123,7 @@ export default function Lobby({ room, ctrl, chat, onLeave, say }) {
 
         {!local && (
           <section className="card chat-card">
+            <p className="eyebrow">Talk</p>
             <h2>Chat</h2>
             <Chat chat={chat} onSend={(t) => ctrl.chat(t)} />
           </section>

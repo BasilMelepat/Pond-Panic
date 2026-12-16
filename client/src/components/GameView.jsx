@@ -243,7 +243,7 @@ export default function GameView({ room, ctrl, feed, chat, onLeave }) {
 
       {room.phase === 'countdown' && (
         <div className="overlay pass-through">
-          <div className="big">{Math.max(1, Math.ceil(room.timer))}</div>
+          <div className="big" key={Math.max(1, Math.ceil(room.timer))}>{Math.max(1, Math.ceil(room.timer))}</div>
           <p>Round {room.round}. Get ready.</p>
         </div>
       )}
@@ -256,7 +256,7 @@ export default function GameView({ room, ctrl, feed, chat, onLeave }) {
 
       {room.phase === 'roundover' && (
         <div className="overlay pass-through">
-          <h2>{room.roundWinner ? `${byId[room.roundWinner]?.name || 'Someone'} wins the round!` : 'Nobody survived!'}</h2>
+          <h2 key={room.round}>{room.roundWinner ? `${byId[room.roundWinner]?.name || 'Someone'} wins the round!` : 'Nobody survived!'}</h2>
         </div>
       )}
 
